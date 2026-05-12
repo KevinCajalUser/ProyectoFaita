@@ -199,8 +199,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $usuario_logueado) {
                 $tipo_msg = 'aviso';
             } else {
                 $ins_rep = $conexion->prepare(
-                    "INSERT INTO `reporte` (`archivos_id_archivo`, `usuarios_id_usuario`, `Motivo`, `Estado`, `Fecha`)
-                     VALUES (?, ?, ?, 'Pendiente', NOW())"
+                    "INSERT INTO `reporte` (`archivos_id_archivo`, `usuarios_id_usuario`, `Motivo`, `estado_id`, `Fecha`)
+                     VALUES (?, ?, ?, 1, NOW())"
                 );
                 $ins_rep->execute([$id_archivo, $id_usuario, $motivo]);
                 $mensaje = 'Reporte enviado. Un moderador lo revisará.';
@@ -582,7 +582,7 @@ function formatear_bytes($bytes)
                 <div class="info-grid">
                     <div class="info-item">
                         <label>Tipo de recurso</label>
-                        <span><?= htmlspecialchars($archivo['tipo_rec'] ?: '—') ?></span>
+                        <span><?= htmlspecialchars($archivo['tipo_recurso'] ?? '—') ?></span>
                     </div>
                     <div class="info-item">
                         <label>Formato</label>

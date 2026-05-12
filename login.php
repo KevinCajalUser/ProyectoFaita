@@ -12,7 +12,7 @@
  *       c. Si todo está bien, guardamos la sesión y redirigimos
  *   3. Si no llegó formulario, simplemente mostramos el HTML del login.
  *
- * TABLA USADA: Usuario (ID_usuario, email, nombre, apellido, password, Rol)
+ * TABLA USADA: Usuario (ID_usuario, email, nombre, apellido, password_hash, rol_id)
  * ------------------------------------------------------------------
  */
 
@@ -50,16 +50,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Buscamos al usuario por su email usando una consulta preparada (segura)
         // El ? es un parámetro que se reemplaza después con execute()
-        $consulta = $conexion->prepare("SELECT * FROM `Usuario` WHERE `email` = ?");
+        $consulta = $conexion->prepare(
+            "SELECT u.*, r.nombre_rol AS Rol 
+             FROM `Usuario` u 
+             LEFT JOIN `rol_usuario` r ON u.rol_id = r.id_rol 
+             WHERE u.`email` = ?"
+        );
         $consulta->execute([$email_ingresado]);
 
         // fetch() devuelve la primera fila encontrada, o false si no encontró nada
         $datos_del_usuario = $consulta->fetch();
 
         // Verificamos dos cosas:
-        //   1. Que se encontró un usuario con ese email ($datos_del_usuario no es false)
-        //   2. Que la contraseña ingresada coincide con la guardada en la BD
-        if ($datos_del_usuario && $datos_del_usuario['password'] === $password_ingresada) {
+        //   1. Que se encontró un usuario con ese email
+        //   2. Que la contraseña ingresada coincide con el hash guardado en la BD
+        if ($datos_del_usuario && password_verify($password_ingresada, $datos_del_usuario['password_hash'])) {
 
             // ¡Credenciales correctas! Guardamos los datos en la sesión.
             // La sesión actúa como una "memoria" entre páginas.

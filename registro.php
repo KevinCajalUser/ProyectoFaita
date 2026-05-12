@@ -13,7 +13,7 @@
  *       d. Iniciamos sesión automáticamente y redirigimos
  *   3. Si no llegó formulario, mostramos el formulario de registro.
  *
- * TABLA USADA: Usuario (ID_usuario, email, nombre, apellido, password, Rol)
+ * TABLA USADA: Usuario (ID_usuario, email, nombre, apellido, password_hash, rol_id)
  * ------------------------------------------------------------------
  */
 
@@ -60,12 +60,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($consulta_verificar->fetch()) {
             $mensaje_de_error = 'Ese correo electrónico ya está registrado. Intentá iniciar sesión.';
         } else {
-            // Insertamos el nuevo usuario con rol "Afiliado" por defecto
+            // Encriptamos la contraseña por seguridad (RF de Seguridad)
+            $password_encriptada = password_hash($password, PASSWORD_DEFAULT);
+
+            // Insertamos el nuevo usuario con rol "Afiliado" (rol_id = 1) por defecto
             $consulta_insertar = $conexion->prepare(
-                "INSERT INTO `Usuario` (`nombre`, `apellido`, `email`, `password`, `Rol`)
-                 VALUES (?, ?, ?, ?, 'Afiliado')"
+                "INSERT INTO `Usuario` (`nombre`, `apellido`, `email`, `password_hash`, `rol_id`)
+                 VALUES (?, ?, ?, ?, 1)"
             );
-            $consulta_insertar->execute([$nombre, $apellido, $email, $password]);
+            $consulta_insertar->execute([$nombre, $apellido, $email, $password_encriptada]);
 
             // Obtenemos el ID recién creado e iniciamos sesión automáticamente
             $nuevo_id = $conexion->lastInsertId();

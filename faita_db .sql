@@ -30,7 +30,7 @@ SET time_zone = "+00:00";
 CREATE TABLE `archivos` (
   `id_archivo` int(11) NOT NULL,
   `titulo` varchar(200) NOT NULL,
-  `tipo_rec` varchar(10) NOT NULL,
+  `tipo_recurso` varchar(50) NOT NULL,
   `fecha_subida` timestamp NOT NULL DEFAULT current_timestamp(),
   `Url_Store` varchar(255) DEFAULT NULL,
   `formato` varchar(45) DEFAULT NULL,
@@ -43,7 +43,7 @@ CREATE TABLE `archivos` (
 -- Volcado de datos para la tabla `archivos`
 --
 
-INSERT INTO `archivos` (`id_archivo`, `titulo`, `tipo_rec`, `fecha_subida`, `Url_Store`, `formato`, `tamaño_bytes`, `materia_id_materia`, `usuarios_id_usuario`) VALUES
+INSERT INTO `archivos` (`id_archivo`, `titulo`, `tipo_recurso`, `fecha_subida`, `Url_Store`, `formato`, `tamaño_bytes`, `materia_id_materia`, `usuarios_id_usuario`) VALUES
 (1, 'Resumen Segundo Parcial', 'pdf', '2026-04-17 08:05:38', NULL, 'pdf', NULL, 1, 3),
 (2, 'Práctica de Consultas SQL', 'doc', '2026-04-17 08:05:38', NULL, 'docx', NULL, 1, 1),
 (3, 'Apuntes de Normalización', 'pdf', '2026-04-17 08:05:38', NULL, 'pdf', NULL, 2, 3),
@@ -55,6 +55,70 @@ INSERT INTO `archivos` (`id_archivo`, `titulo`, `tipo_rec`, `fecha_subida`, `Url
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `año_academico`
+--
+
+CREATE TABLE `año_academico` (
+  `id_año` int(11) NOT NULL AUTO_INCREMENT,
+  `descripcion` varchar(50) NOT NULL,
+  PRIMARY KEY (`id_año`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `año_academico`
+--
+
+INSERT INTO `año_academico` (`id_año`, `descripcion`) VALUES
+(1, '1° Año'),
+(2, '2° Año'),
+(3, '3° Año'),
+(4, '4° Año'),
+(5, '5° Año');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `estado_reporte`
+--
+
+CREATE TABLE `estado_reporte` (
+  `id_estado` int(11) NOT NULL AUTO_INCREMENT,
+  `nombre_estado` varchar(50) NOT NULL,
+  PRIMARY KEY (`id_estado`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `estado_reporte`
+--
+
+INSERT INTO `estado_reporte` (`id_estado`, `nombre_estado`) VALUES
+(1, 'Pendiente'),
+(2, 'Resuelto');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `rol_usuario`
+--
+
+CREATE TABLE `rol_usuario` (
+  `id_rol` int(11) NOT NULL AUTO_INCREMENT,
+  `nombre_rol` varchar(50) NOT NULL,
+  PRIMARY KEY (`id_rol`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `rol_usuario`
+--
+
+INSERT INTO `rol_usuario` (`id_rol`, `nombre_rol`) VALUES
+(1, 'Afiliado'),
+(2, 'Moderador'),
+(3, 'Administrador');
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `carrera`
 --
 
@@ -62,7 +126,7 @@ CREATE TABLE `carrera` (
   `id_carrera` int(11) NOT NULL,
   `nombre_carrera` varchar(45) DEFAULT NULL,
   `Facultad` varchar(45) DEFAULT NULL,
-  `Año_curs` int(11) DEFAULT NULL,
+  `Año_curso` int(11) DEFAULT NULL,
   `Cuatrimestre` enum('1','2') DEFAULT NULL,
   `materia_id_materia` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -101,21 +165,21 @@ CREATE TABLE `materia` (
   `Nombre_materia` varchar(100) NOT NULL,
   `cuatrimestre` enum('1','2') NOT NULL,
   `Cod_asignatura` varchar(45) DEFAULT NULL,
-  `Año_curso` varchar(45) DEFAULT NULL
+  `año_academico_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `materia`
 --
 
-INSERT INTO `materia` (`id_materia`, `Nombre_materia`, `cuatrimestre`, `Cod_asignatura`, `Año_curso`) VALUES
-(1, 'Bases de Datos', '1', 'BD101', '3°'),
-(2, 'Programación I', '2', 'PR101', '1°'),
-(3, 'Sistemas Operativos', '1', 'SO201', '2°'),
-(4, 'Matemática', '2', 'MA101', '1°'),
-(5, 'Teoría de la Administración (R. M. Nº 2137/16)', '1', '1-1', '1'),
-(6, 'portugues I', '1', '4-1', '4'),
-(7, 'TIF (Trabajo Integrador Final)', '1', '5.1', '5');
+INSERT INTO `materia` (`id_materia`, `Nombre_materia`, `cuatrimestre`, `Cod_asignatura`, `año_academico_id`) VALUES
+(1, 'Bases de Datos', '1', 'BD101', 3),
+(2, 'Programación I', '2', 'PR101', 1),
+(3, 'Sistemas Operativos', '1', 'SO201', 2),
+(4, 'Matemática', '2', 'MA101', 1),
+(5, 'Teoría de la Administración (R. M. Nº 2137/16)', '1', '1-1', 1),
+(6, 'portugues I', '1', '4-1', 4),
+(7, 'TIF (Trabajo Integrador Final)', '1', '5.1', 5);
 
 -- --------------------------------------------------------
 
@@ -128,7 +192,7 @@ CREATE TABLE `reporte` (
   `Motivo` varchar(255) NOT NULL,
   `Fecha` timestamp NOT NULL DEFAULT current_timestamp(),
   `Descripción` varchar(45) DEFAULT NULL,
-  `Estado` enum('Pendiente','Resuelto') DEFAULT 'Pendiente',
+  `estado_id` int(11) DEFAULT 1,
   `usuarios_id_usuario` int(11) NOT NULL,
   `archivos_id_archivo` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -137,11 +201,11 @@ CREATE TABLE `reporte` (
 -- Volcado de datos para la tabla `reporte`
 --
 
-INSERT INTO `reporte` (`id_reporte`, `Motivo`, `Fecha`, `Descripción`, `Estado`, `usuarios_id_usuario`, `archivos_id_archivo`) VALUES
-(1, 'Contenido incorrecto', '2026-04-17 08:05:38', 'El archivo tiene errores conceptuales graves.', 'Pendiente', 3, 1),
-(2, 'Archivo dañado', '2026-04-17 08:05:38', 'No se puede abrir el documento.', 'Pendiente', 4, 3),
-(3, 'el archivo presenta mensajes subliminales', '2026-04-17 08:11:40', NULL, 'Pendiente', 1, 2),
-(4, 'el archivo presenta mensajes subliminales', '2026-04-17 08:20:12', NULL, 'Resuelto', 1, 2);
+INSERT INTO `reporte` (`id_reporte`, `Motivo`, `Fecha`, `Descripción`, `estado_id`, `usuarios_id_usuario`, `archivos_id_archivo`) VALUES
+(1, 'Contenido incorrecto', '2026-04-17 08:05:38', 'El archivo tiene errores conceptuales graves.', 1, 3, 1),
+(2, 'Archivo dañado', '2026-04-17 08:05:38', 'No se puede abrir el documento.', 1, 4, 3),
+(3, 'el archivo presenta mensajes subliminales', '2026-04-17 08:11:40', NULL, 1, 1, 2),
+(4, 'el archivo presenta mensajes subliminales', '2026-04-17 08:20:12', NULL, 2, 1, 2);
 
 -- --------------------------------------------------------
 
@@ -153,9 +217,8 @@ CREATE TABLE `usuario` (
   `ID_usuario` int(11) NOT NULL,
   `email` varchar(150) NOT NULL,
   `fotourl` varchar(100) DEFAULT NULL,
-  `password` varchar(255) NOT NULL,
-  `puntaje` int(11) DEFAULT 0,
-  `Rol` enum('Afiliado','Moderador','Administrador') DEFAULT 'Afiliado',
+  `password_hash` varchar(255) NOT NULL,
+  `rol_id` int(11) DEFAULT 1,
   `nombre` varchar(255) DEFAULT NULL,
   `apellido` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -164,16 +227,16 @@ CREATE TABLE `usuario` (
 -- Volcado de datos para la tabla `usuario`
 --
 
-INSERT INTO `usuario` (`ID_usuario`, `email`, `fotourl`, `password`, `puntaje`, `Rol`, `nombre`, `apellido`) VALUES
-(1, 'kevin@faita.com', '', '1234', 10, 'Administrador', NULL, NULL),
-(2, 'ana@faita.com', '', '1234', 5, 'Moderador', NULL, NULL),
-(3, 'juan@faita.com', '', '1234', 3, 'Afiliado', NULL, NULL),
-(4, 'carlos@faita.com', '', '1234', 1, 'Afiliado', NULL, NULL),
-(5, 'leocajal@gmail.com', '', 'leoc', 0, 'Afiliado', NULL, NULL),
-(6, 'maxigavilan@gmail.com', '', '1234', 0, 'Afiliado', NULL, NULL),
-(7, 'frankiller@gmail.com', NULL, '123456', 0, 'Afiliado', NULL, NULL),
-(8, 'RubenCardenas@gmail.com', NULL, 'contraseña', 0, 'Afiliado', NULL, NULL),
-(9, 'keke@gmail.com', NULL, '123456', 0, 'Afiliado', NULL, NULL);
+INSERT INTO `usuario` (`ID_usuario`, `email`, `fotourl`, `password_hash`, `rol_id`, `nombre`, `apellido`) VALUES
+(1, 'kevin@faita.com', '', '1234', 3, NULL, NULL),
+(2, 'ana@faita.com', '', '1234', 2, NULL, NULL),
+(3, 'juan@faita.com', '', '1234', 1, NULL, NULL),
+(4, 'carlos@faita.com', '', '1234', 1, NULL, NULL),
+(5, 'leocajal@gmail.com', '', 'leoc', 1, NULL, NULL),
+(6, 'maxigavilan@gmail.com', '', '1234', 1, NULL, NULL),
+(7, 'frankiller@gmail.com', NULL, '123456', 1, NULL, NULL),
+(8, 'RubenCardenas@gmail.com', NULL, 'contraseña', 1, NULL, NULL),
+(9, 'keke@gmail.com', NULL, '123456', 1, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -231,7 +294,8 @@ ALTER TABLE `descarga`
 -- Indices de la tabla `materia`
 --
 ALTER TABLE `materia`
-  ADD PRIMARY KEY (`id_materia`);
+  ADD PRIMARY KEY (`id_materia`),
+  ADD KEY `fk_materia_año_idx` (`año_academico_id`);
 
 --
 -- Indices de la tabla `reporte`
@@ -239,7 +303,8 @@ ALTER TABLE `materia`
 ALTER TABLE `reporte`
   ADD PRIMARY KEY (`id_reporte`),
   ADD KEY `fk_reportes_usuarios1_idx` (`usuarios_id_usuario`),
-  ADD KEY `fk_reportes_archivos1_idx` (`archivos_id_archivo`);
+  ADD KEY `fk_reportes_archivos1_idx` (`archivos_id_archivo`),
+  ADD KEY `fk_reporte_estado_idx` (`estado_id`);
 
 --
 -- Indices de la tabla `usuario`
@@ -247,7 +312,8 @@ ALTER TABLE `reporte`
 ALTER TABLE `usuario`
   ADD PRIMARY KEY (`ID_usuario`),
   ADD UNIQUE KEY `email` (`email`),
-  ADD UNIQUE KEY `nombre` (`ID_usuario`);
+  ADD UNIQUE KEY `nombre` (`ID_usuario`),
+  ADD KEY `fk_usuario_rol_idx` (`rol_id`);
 
 --
 -- Indices de la tabla `valoración`
@@ -321,6 +387,12 @@ ALTER TABLE `carrera`
   ADD CONSTRAINT `fk_carreras_materia1` FOREIGN KEY (`materia_id_materia`) REFERENCES `materia` (`id_materia`);
 
 --
+-- Filtros para la tabla `materia`
+--
+ALTER TABLE `materia`
+  ADD CONSTRAINT `fk_materia_año_academico` FOREIGN KEY (`año_academico_id`) REFERENCES `año_academico` (`id_año`);
+
+--
 -- Filtros para la tabla `descarga`
 --
 ALTER TABLE `descarga`
@@ -332,7 +404,14 @@ ALTER TABLE `descarga`
 --
 ALTER TABLE `reporte`
   ADD CONSTRAINT `fk_reportes_archivos1` FOREIGN KEY (`archivos_id_archivo`) REFERENCES `archivos` (`id_archivo`),
-  ADD CONSTRAINT `fk_reportes_usuarios1` FOREIGN KEY (`usuarios_id_usuario`) REFERENCES `usuario` (`ID_usuario`);
+  ADD CONSTRAINT `fk_reportes_usuarios1` FOREIGN KEY (`usuarios_id_usuario`) REFERENCES `usuario` (`ID_usuario`),
+  ADD CONSTRAINT `fk_reporte_estado` FOREIGN KEY (`estado_id`) REFERENCES `estado_reporte` (`id_estado`);
+
+--
+-- Filtros para la tabla `usuario`
+--
+ALTER TABLE `usuario`
+  ADD CONSTRAINT `fk_usuario_rol` FOREIGN KEY (`rol_id`) REFERENCES `rol_usuario` (`id_rol`);
 
 --
 -- Filtros para la tabla `valoración`

@@ -27,9 +27,10 @@ function obtener_todas_las_materias($conexion)
 {
     // Preparamos la consulta SQL
     $consulta = $conexion->prepare(
-        "SELECT *
+        "SELECT Materia.*, año_academico.descripcion AS Año_curso
          FROM `Materia`
-         ORDER BY `Año_curso`, `cuatrimestre`, `Nombre_materia`"
+         LEFT JOIN `año_academico` ON Materia.año_academico_id = año_academico.id_año
+         ORDER BY año_academico.id_año, `cuatrimestre`, `Nombre_materia`"
     );
 
     // Ejecutamos (sin parámetros porque no filtramos nada)
@@ -143,7 +144,7 @@ function obtener_reportes_pendientes($conexion)
         FROM `Reporte` AS reporte
         INNER JOIN `Usuario`  AS usuario ON reporte.`usuarios_id_usuario` = usuario.`ID_usuario`
         INNER JOIN `Archivos` AS archivo ON reporte.`archivos_id_archivo` = archivo.`id_archivo`
-        WHERE reporte.`Estado` = 'Pendiente'
+        WHERE reporte.`estado_id` = 1
         ORDER BY reporte.`Fecha` DESC
     ");
 
@@ -162,8 +163,9 @@ function obtener_reportes_pendientes($conexion)
 function obtener_todos_los_usuarios($conexion)
 {
     $consulta = $conexion->prepare(
-        "SELECT `ID_usuario`, `email`, `nombre`, `apellido`, `Rol`, `puntaje`
+        "SELECT `ID_usuario`, `email`, `nombre`, `apellido`, rol_usuario.nombre_rol AS Rol
          FROM `Usuario`
+         LEFT JOIN `rol_usuario` ON Usuario.rol_id = rol_usuario.id_rol
          ORDER BY `ID_usuario`"
     );
 

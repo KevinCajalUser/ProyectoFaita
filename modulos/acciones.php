@@ -142,7 +142,7 @@ function accion_subir_archivo($conexion, $usuario_logueado, $id_del_usuario)
         // Ahora registramos el archivo en la base de datos
         $consulta = $conexion->prepare(
             "INSERT INTO `Archivos`
-                (`titulo`, `tipo_rec`, `Url_Store`, `formato`, `tamaño_bytes`, `materia_id_materia`, `usuarios_id_usuario`)
+                (`titulo`, `tipo_recurso`, `Url_Store`, `formato`, `tamaño_bytes`, `materia_id_materia`, `usuarios_id_usuario`)
              VALUES
                 (?, ?, ?, ?, ?, ?, ?)"
         );
@@ -273,7 +273,7 @@ function accion_resolver_reporte($conexion, $usuario_logueado, $rol_del_usuario)
     }
 
     // Marcamos el reporte como "Resuelto" en la base de datos
-    $consulta_actualizar = $conexion->prepare("UPDATE `Reporte` SET `Estado` = 'Resuelto' WHERE `id_reporte` = ?");
+    $consulta_actualizar = $conexion->prepare("UPDATE `Reporte` SET `estado_id` = 2 WHERE `id_reporte` = ?");
     $consulta_actualizar->execute([$id_del_reporte]);
 
     return ['texto' => $texto_resultado, 'tipo' => 'exito'];
@@ -305,7 +305,7 @@ function accion_agregar_materia($conexion, $usuario_logueado)
     }
 
     $consulta = $conexion->prepare(
-        "INSERT INTO `Materia` (`Nombre_materia`, `cuatrimestre`, `Año_curso`, `Cod_asignatura`)
+        "INSERT INTO `Materia` (`Nombre_materia`, `cuatrimestre`, `año_academico_id`, `Cod_asignatura`)
          VALUES (?, ?, ?, ?)"
     );
     $consulta->execute([$nombre_de_la_materia, $cuatrimestre, $anio_de_cursada, $codigo_de_asignatura]);
@@ -377,7 +377,7 @@ function accion_editar_materia($conexion, $usuario_logueado)
 
     $consulta = $conexion->prepare(
         "UPDATE `Materia`
-         SET `Nombre_materia` = ?, `cuatrimestre` = ?, `Año_curso` = ?, `Cod_asignatura` = ?
+         SET `Nombre_materia` = ?, `cuatrimestre` = ?, `año_academico_id` = ?, `Cod_asignatura` = ?
          WHERE `id_materia` = ?"
     );
     $consulta->execute([$nombre_de_la_materia, $cuatrimestre, $anio_de_cursada, $codigo_asignatura, $id_de_la_materia]);

@@ -133,7 +133,7 @@ if ($id_materia_a_editar) {
                     <select name="anio_curso">
                         <?php for ($numero_de_anio = 1; $numero_de_anio <= 5; $numero_de_anio++): ?>
                             <option value="<?= $numero_de_anio ?>"
-                                <?= $datos_de_la_materia_a_editar['Año_curso'] == $numero_de_anio ? 'selected' : '' ?>>
+                                <?= ($datos_de_la_materia_a_editar['año_academico_id'] ?? '') == $numero_de_anio ? 'selected' : '' ?>>
                                 <?= $numero_de_anio ?>° Año
                             </option>
                         <?php endfor; ?>
@@ -189,7 +189,7 @@ ksort($materias_agrupadas_por_anio);
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
             <h3 style="color:#3B82F6; font-size:17px;">
-                📅 <?= $anio_de_cursada ?>° Año
+                📅 <?= $anio_de_cursada ?>
                 <span style="font-size:13px; color:#6B7280; font-weight:normal;">
                     (<?= count($materias_del_anio) ?> materia/s)
                 </span>
